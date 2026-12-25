@@ -1,7 +1,11 @@
 import operator
 
 class Card:
-    pass
+    def get_value(self):
+        raise NotImplementedError
+
+    def get_card_type(self) -> str:
+        return type(self).__name__
 
 class NumberCard(Card):
     def __init__(self, value: int):
@@ -9,9 +13,6 @@ class NumberCard(Card):
 
     def get_value(self):
         return self.value
-    
-    def get_card_type(self):
-        return "number"
     
 class ModifierCard(Card):
     score_operations = { 
@@ -25,9 +26,6 @@ class ModifierCard(Card):
             raise ValueError(f"Invalid operation: {operation}")
 
         self.operator = self.score_operations[operation]
-
-    def get_card_type(self):
-        return "modifier"
 
     def get_value(self):
         return self.value
@@ -45,5 +43,4 @@ class ActionCard(Card):
     def get_action(self):
         return self.action
 
-    def get_card_type(self):
-        return "action"
+

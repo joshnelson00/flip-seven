@@ -3,11 +3,14 @@ import card
 class Player():
     def __init__(self, name: str):
         self.name = name
-        self.cards = []
-        self.card_values = set()
+        self.number_cards: list[card.NumberCard] = []
+        self.modifier_cards: list[card.ModifierCard] = []
+        self.action_cards: list[card.ActionCard] = []
+        self.card_values: set[int] = set()
+        self.score = 0
 
     def get_cards(self) -> list[card.NumberCard]:
-        return self.cards
+        return self.number_cards
 
     def get_card_values(self) -> set:
         return self.card_values
@@ -15,6 +18,13 @@ class Player():
     def get_name(self) -> str:
         return self.name
     
-    def add_number_card(self, card: card.Card) -> None:
-        self.card_values.add(card)
-        self.cards.append(card)
+    def add_number_card(self, card: card.NumberCard) -> None:
+        self.card_values.add(card.get_value())
+        self.number_cards.append(card)
+
+    def add_modifier_card(self, card: card.ModifierCard) -> None:
+        self.modifier_cards.append(card)
+        
+    def add_action_card(self, card: card.ActionCard) -> None:
+        self.action_cards.append(card)
+

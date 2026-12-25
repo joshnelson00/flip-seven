@@ -7,6 +7,8 @@ class Game:
     def __init__(self, num_players: int): 
         self.players = [player.Player(f"Player {i}") for i in range(1, num_players + 1)]
         self.deck = deque()
+    
+    TARGET_SCORE = 200
 
     def create_player(self, name: str) -> player.Player:
         new_player = player.Player(name)
@@ -57,6 +59,31 @@ class Game:
 
         return self.deck.pop()
 
-    def begin_game(self):
-        pass
+    def play_game(self):
+        player_won = False
+
+        while not player_won:
+            for player in self.players:
+                # Do we hit or stand with our current cards?
+
+                new_card = self.draw_card()
+
+                if isinstance(new_card, card.NumberCard):
+                    if new_card.value in player.card_values:
+                        # 1. Check for 2nd Chances
+                        # 2. Else: Busted
+                        pass
+                    else:
+                        player.add_number_card(new_card)
+                elif isinstance(new_card, card.ModifierCard):
+                    player.add_modifier_card(new_card)
+
+
+                elif isinstance(new_card, card.ActionCard):
+                    player.add_action_card(new_card)
+
+                else:
+                    print(f"{new_card} is not an accepted card type.")
+
+            
 
