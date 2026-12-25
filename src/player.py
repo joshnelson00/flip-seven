@@ -1,4 +1,5 @@
 import card
+import operator
 
 class Player():
     def __init__(self, name: str):
@@ -8,6 +9,7 @@ class Player():
         self.action_cards: list[card.ActionCard] = []
         self.card_values: set[int] = set()
         self.score = 0
+        self.has_stood = False
 
     def get_cards(self) -> list[card.NumberCard]:
         return self.number_cards
@@ -27,4 +29,18 @@ class Player():
         
     def add_action_card(self, card: card.ActionCard) -> None:
         self.action_cards.append(card)
+
+    def has_x2(self) -> bool:
+        for card in self.modifier_cards:
+            if card.get_operator() == operator.mul and card.get_value() == 2:
+                self.modifier_cards.remove(card)
+                return True
+        return False
+
+    def get_hand_value(self) -> int:
+        score = sum(self.get_card_values())
+        if self.has_x2():
+            score *= 2
+        score += sum(card.value for card in self.modifier_cards)
+        return score
 

@@ -2,11 +2,13 @@ from collections import deque
 import random
 import card
 import player
+import operator
 
 class Game:
     def __init__(self, num_players: int): 
         self.players = [player.Player(f"Player {i}") for i in range(1, num_players + 1)]
-        self.deck = deque()
+        self.deck: deque[card.Card] = deque()
+        self.discard_pile: list[card.Card] = []
     
     TARGET_SCORE = 200
 
@@ -14,7 +16,12 @@ class Game:
         new_player = player.Player(name)
         return new_player
 
-    def create_deck(self) -> None:
+    def reset_deck(self, discard_pile=[]) -> None:
+        if discard_pile:
+            new_deck = random.sample(self.discard_pile, k=len(self.discard_pile))
+            self.deck = deque(new_deck)
+            return
+            
         # Create Number Cards
         for i in range(0,13):
             if i == 0 or i == 1:
@@ -41,49 +48,68 @@ class Game:
         random.shuffle(self.deck)
 
     def print_deck(self):
-            for i in range(1, len(self.deck) + 1):
-                curr_card = self.deck[-i]
-                match curr_card.get_card_type():
-                    case "number":
-                        print(f"{i}. {curr_card.get_value()}")
+        for i in range(1, len(self.deck) + 1):
+            curr_card = self.deck[-i]
 
-                    case "modifier":
-                        print(f"{i}. {curr_card.operator.__name__} {curr_card.get_value()}")
+            if isinstance(curr_card, card.NumberCard):
+                print(f"{i}. {curr_card.get_value()}")
 
-                    case "action":
-                        print(f"{i}. {curr_card.get_action()}")
+            elif isinstance(curr_card, card.ModifierCard):
+                print(f"{i}. {curr_card.get_operator().__name__} {curr_card.get_value()}")
+
+            elif isinstance(curr_card, card.ActionCard):
+                print(f"{i}. {curr_card.get_action()}")
 
     def draw_card(self) -> card.Card:
         if not self.deck:
-            self.create_deck()
+            self.reset_deck()
 
-        return self.deck.pop()
+        old_card = self.deck.pop()
+        self.discard_pile.append(old_card)
+        return old_card
 
     def play_game(self):
         player_won = False
+        winner: player.Player | None = None
+        largest_score = 0
 
         while not player_won:
-            for player in self.players:
+            for curr_player in self.players:
+                if curr_player.has_stood:
+                    continue
                 # Do we hit or stand with our current cards?
+                if curr_player.get_hand_value() > 20: # Stand Condition
+                    curr_player.score += curr_player.get_hand_value()
 
-                new_card = self.draw_card()
+                else: # Hit Condition
+                    new_card = self.draw_card()
 
-                if isinstance(new_card, card.NumberCard):
-                    if new_card.value in player.card_values:
-                        # 1. Check for 2nd Chances
-                        # 2. Else: Busted
-                        pass
+                    if isinstance(new_card, card.NumberCard):
+                        if new_card.value in curr_player.card_values:
+                            # 1. Check for 2nd Chances
+                            # 2. Else: Busted
+                            pass
+                        else:
+                            curr_player.add_number_card(new_card)
+                    elif isinstance(new_card, card.ModifierCard):
+                        curr_player.add_modifier_card(new_card)
+
+
+                    elif isinstance(new_card, card.ActionCard):
+                        curr_player.add_action_card(new_card)
+
                     else:
-                        player.add_number_card(new_card)
-                elif isinstance(new_card, card.ModifierCard):
-                    player.add_modifier_card(new_card)
+                        print(f"{new_card} is not an accepted card type.")
 
-
-                elif isinstance(new_card, card.ActionCard):
-                    player.add_action_card(new_card)
-
-                else:
-                    print(f"{new_card} is not an accepted card type.")
-
+                    if curr_player.score >= self.TARGET_SCORE:
+                        player_won = True
+                    if curr_player.score > largest_score:
+                        largest_score = curr_player.score
+                        winner = curr_player
             
+            if winner:
+                print(f"Winner of Flip 7 is {winner.name}!")
+                return
+        
+
 
