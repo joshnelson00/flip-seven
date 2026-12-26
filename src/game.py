@@ -64,9 +64,7 @@ class Game:
         if not self.deck:
             self.reset_deck()
 
-        old_card = self.deck.pop()
-        self.discard_pile.append(old_card)
-        return old_card
+        return self.deck.pop()
 
     def get_player_ahead(self):
         player_ahead = None
@@ -77,6 +75,68 @@ class Game:
                 player_ahead = player
         return player_ahead
 
+    def choose_flip_three_target(self, current_player: player.Player) -> player.Player:
+        active_players = [
+            p for p in self.players
+            if not p.has_stood and not p.has_busted
+        ]
+
+        opponents = [p for p in active_players if p != current_player]
+
+        # If you're nearly out of cards, draw three yourself.
+        if len(current_player.number_cards) <= 1:
+            return current_player
+
+        # Otherwise, target the opponent with the highest score.
+        if opponents:
+            return max(opponents, key=lambda p: p.score)
+
+        return current_player
+
+    def decide_play(self, new_card: card.Card, curr_player: player.Player):
+        if isinstance(new_card, card.NumberCard):
+            if new_card.value in curr_player.card_values:
+
+                second_chance = curr_player.has_second_chance()
+                if not second_chance:
+                    curr_player.has_busted = True
+                    return
+                else:
+                    self.discard_pile.append(second_chance)
+
+            else:
+                curr_player.add_number_card(new_card)
+        elif isinstance(new_card, card.ModifierCard):
+            curr_player.add_modifier_card(new_card)
+
+
+        elif isinstance(new_card, card.ActionCard):
+            # Add Second Chances
+            match new_card.get_action():
+                case "second_chance":
+                    curr_player.add_second_chance(new_card)
+                    return
+
+                case "freeze":
+                    sorted_players = sorted(self.players, key = lambda player: player.score)
+                    for p in sorted_players:
+                        if not p.has_stood:
+                            p.has_stood = True
+                            break
+
+                    return
+                case "flip_three":
+                    target_player = self.choose_flip_three_target(curr_player)
+
+                    for _ in range(3):
+                        new_card = self.draw_card()
+                        self.decide_play(new_card=new_card, curr_player=target_player)
+                    return
+
+        else:
+            print(f"{new_card} is not an accepted card type.")
+
+        return
     def play_game(self) -> player.Player:
         winner: player.Player | None = None
         largest_score = 0
@@ -92,60 +152,19 @@ class Game:
 
                 else: # Hit Condition
                     new_card = self.draw_card()
-
-                    if isinstance(new_card, card.NumberCard):
-                        if new_card.value in curr_player.card_values:
-
-                            second_chance = curr_player.has_second_chance()
-                            if not second_chance:
-                                curr_player.has_busted = True
-                                continue
-                            else:
-                                self.discard_pile.append(second_chance)
-
-                        else:
-                            curr_player.add_number_card(new_card)
-                    elif isinstance(new_card, card.ModifierCard):
-                        curr_player.add_modifier_card(new_card)
-
-
-                    elif isinstance(new_card, card.ActionCard):
-                        curr_player.add_action_card(new_card)
-                        # Add Second Chances
-                        match new_card.get_action():
-                            case "second_chance":
-                                curr_player.action_cards.append(new_card)
-                            
-                            case "freeze":
-                                # Play Freezes on Player Ahead
-                                pass
-
-                            case "flip_three":
-                                # Play Flip 3s on some code that I will work with chat on producing to represent what I want.
-                                pass
-
-                    else:
-                        print(f"{new_card} is not an accepted card type.")
-
+                    self.decide_play(new_card=new_card, curr_player=curr_player)
                     all_players_done = False
+
             if all_players_done:
-                # reset hands, but don't shuffle deck.
                 for curr_player in self.players:
-                    #1. Tally Score
-                    score = 0
-                    if curr_player.has_busted:
-                        score = 0
-                    else:
-                        score = curr_player.get_hand_value()
+                    score = 0 if curr_player.has_busted else curr_player.get_hand_value()
                     curr_player.score += score
 
-                    #2. Add cards to discard pile
                     self.discard_pile.extend(curr_player.reset_hand())
 
-                    #3. Check for Winner
-                    if any(player.score <= 200 for player in self.players):
-                        winner = max(self.players, key=lambda player: player.score)
-            
+                if any(p.score >= self.TARGET_SCORE for p in self.players):
+                    winner = max(self.players, key=lambda p: p.score)
+
             if winner:
                 print(f"Winner of Flip 7 is {winner.name}!")
                 return winner

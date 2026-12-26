@@ -6,7 +6,7 @@ class Player():
         self.name = name
         self.number_cards: list[card.NumberCard] = []
         self.modifier_cards: list[card.ModifierCard] = []
-        self.action_cards: list[card.ActionCard] = []
+        self.second_chances: list[card.ActionCard] = []
         self.card_values: set[int] = set()
         self.score = 0
         self.has_stood = False
@@ -51,6 +51,9 @@ class Player():
             if curr_card.get_action() == "second_chance":
                 return self.action_cards.pop(idx)
         return None
+    
+    def add_second_chance(self, new_card: card.ActionCard):
+        self.second_chances.append(new_card)
 
     def has_x2(self) -> bool:
         for card in self.modifier_cards:
