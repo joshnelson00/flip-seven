@@ -10,6 +10,7 @@ class Player():
         self.card_values: set[int] = set()
         self.score = 0
         self.has_stood = False
+        self.has_busted = False
 
     def get_cards(self) -> list[card.NumberCard]:
         return self.number_cards
@@ -29,6 +30,23 @@ class Player():
         
     def add_action_card(self, card: card.ActionCard) -> None:
         self.action_cards.append(card)
+
+    def reset_hand(self):
+        cards_to_discard = self.number_cards + self.modifier_cards + self.action_cards
+        self.card_values = set()
+        self.number_cards = []
+        self.modifier_cards = []
+        self.action_cards = []
+
+        return cards_to_discard
+
+
+    def has_second_chance(self) -> bool:
+        for curr_card in self.action_cards:
+            if curr_card.get_action() == "second_chance":
+                self.action_cards.remove(curr_card)
+                return True
+        return False
 
     def has_x2(self) -> bool:
         for card in self.modifier_cards:

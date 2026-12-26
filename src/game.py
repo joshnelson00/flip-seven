@@ -68,14 +68,24 @@ class Game:
         self.discard_pile.append(old_card)
         return old_card
 
+    def get_player_ahead(self):
+        player_ahead = None
+        best = 0
+        for player in self.players:
+            if player.score > best:
+                best = player.score
+                player_ahead = player
+        return player_ahead
+
     def play_game(self):
         player_won = False
         winner: player.Player | None = None
         largest_score = 0
 
         while not player_won:
+            all_players_done = True
             for curr_player in self.players:
-                if curr_player.has_stood:
+                if curr_player.has_stood or curr_player.has_busted:
                     continue
                 # Do we hit or stand with our current cards?
                 if curr_player.get_hand_value() > 20: # Stand Condition
@@ -86,9 +96,11 @@ class Game:
 
                     if isinstance(new_card, card.NumberCard):
                         if new_card.value in curr_player.card_values:
-                            # 1. Check for 2nd Chances
-                            # 2. Else: Busted
-                            pass
+
+                            if not curr_player.has_second_chance():
+                                curr_player.has_busted = True
+                                continue
+
                         else:
                             curr_player.add_number_card(new_card)
                     elif isinstance(new_card, card.ModifierCard):
@@ -103,9 +115,15 @@ class Game:
 
                     if curr_player.score >= self.TARGET_SCORE:
                         player_won = True
-                    if curr_player.score > largest_score:
-                        largest_score = curr_player.score
-                        winner = curr_player
+
+                    all_players_done = False
+                    winner = self.get_player_ahead()
+            if all_players_done:
+                # reset hands, but don't shuffle deck.
+                for curr_player in self.players:
+                    #1. Tally score 
+                    #2. Add cards to discard pile
+                    pass
             
             if winner:
                 print(f"Winner of Flip 7 is {winner.name}!")
