@@ -77,19 +77,18 @@ class Game:
                 player_ahead = player
         return player_ahead
 
-    def play_game(self):
-        player_won = False
+    def play_game(self) -> player.Player:
         winner: player.Player | None = None
         largest_score = 0
 
-        while not player_won:
+        while not winner:
             all_players_done = True
             for curr_player in self.players:
                 if curr_player.has_stood or curr_player.has_busted:
                     continue
                 # Do we hit or stand with our current cards?
                 if curr_player.get_hand_value() > 20: # Stand Condition
-                    curr_player.score += curr_player.get_hand_value()
+                    curr_player.has_stood = True
 
                 else: # Hit Condition
                     new_card = self.draw_card()
@@ -97,9 +96,12 @@ class Game:
                     if isinstance(new_card, card.NumberCard):
                         if new_card.value in curr_player.card_values:
 
-                            if not curr_player.has_second_chance():
+                            second_chance = curr_player.has_second_chance()
+                            if not second_chance:
                                 curr_player.has_busted = True
                                 continue
+                            else:
+                                self.discard_pile.append(second_chance)
 
                         else:
                             curr_player.add_number_card(new_card)
@@ -109,25 +111,41 @@ class Game:
 
                     elif isinstance(new_card, card.ActionCard):
                         curr_player.add_action_card(new_card)
+                        # Add Second Chances
+                        match new_card.get_action():
+                            case "second_chance":
+                                curr_player.action_cards.append(new_card)
+                            
+                            case "freeze":
+                                # Play Freezes on Player Ahead
+                                pass
+
+                            case "flip_three":
+                                # Play Flip 3s on some code that I will work with chat on producing to represent what I want.
+                                pass
 
                     else:
                         print(f"{new_card} is not an accepted card type.")
 
-                    if curr_player.score >= self.TARGET_SCORE:
-                        player_won = True
-
                     all_players_done = False
-                    winner = self.get_player_ahead()
             if all_players_done:
                 # reset hands, but don't shuffle deck.
                 for curr_player in self.players:
-                    #1. Tally score 
+                    #1. Tally Score
+                    score = 0
+                    if curr_player.has_busted:
+                        score = 0
+                    else:
+                        score = curr_player.get_hand_value()
+                    curr_player.score += score
+
                     #2. Add cards to discard pile
-                    pass
+                    self.discard_pile.extend(curr_player.reset_hand())
+
+                    #3. Check for Winner
+                    if any(player.score <= 200 for player in self.players):
+                        winner = max(self.players, key=lambda player: player.score)
             
             if winner:
                 print(f"Winner of Flip 7 is {winner.name}!")
-                return
-        
-
-
+                return winner

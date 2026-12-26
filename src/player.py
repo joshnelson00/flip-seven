@@ -31,8 +31,13 @@ class Player():
     def add_action_card(self, card: card.ActionCard) -> None:
         self.action_cards.append(card)
 
-    def reset_hand(self):
-        cards_to_discard = self.number_cards + self.modifier_cards + self.action_cards
+    def reset_hand(self) -> list[card.Card]:
+        cards_to_discard: list[card.Card] = []
+
+        cards_to_discard.extend(self.number_cards)
+        cards_to_discard.extend(self.modifier_cards)
+        cards_to_discard.extend(self.action_cards)
+
         self.card_values = set()
         self.number_cards = []
         self.modifier_cards = []
@@ -41,12 +46,11 @@ class Player():
         return cards_to_discard
 
 
-    def has_second_chance(self) -> bool:
-        for curr_card in self.action_cards:
+    def has_second_chance(self) -> card.ActionCard | None:
+        for idx, curr_card in enumerate(self.action_cards):
             if curr_card.get_action() == "second_chance":
-                self.action_cards.remove(curr_card)
-                return True
-        return False
+                return self.action_cards.pop(idx)
+        return None
 
     def has_x2(self) -> bool:
         for card in self.modifier_cards:
