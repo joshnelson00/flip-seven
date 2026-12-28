@@ -2,24 +2,28 @@ from collections import deque
 import random
 import card
 import player
-import operator
 
 class Game:
-    def __init__(self, num_players: int): 
-        self.players = [player.Player(f"Player {i}") for i in range(1, num_players + 1)]
+    def __init__(self): 
+        self.players: list[player.Player] = []
         self.deck: deque[card.Card] = deque()
         self.discard_pile: list[card.Card] = []
     
     TARGET_SCORE = 200
 
-    def create_player(self, name: str) -> player.Player:
-        new_player = player.Player(name)
-        return new_player
+    def add_players(self, num_players: int):
+        for i in range(1, num_players + 1):
+            self.players.append(player.Player(f"Player {i}"))
+        return
 
-    def reset_deck(self, discard_pile=[]) -> None:
-        if discard_pile:
-            new_deck = random.sample(self.discard_pile, k=len(self.discard_pile))
+    def rebuild_deck(self) -> None:
+        if self.discard_pile:
+            new_deck = random.sample(
+                self.discard_pile,
+                k=len(self.discard_pile)
+            )
             self.deck = deque(new_deck)
+            self.discard_pile.clear()
             return
             
         # Create Number Cards
@@ -45,7 +49,9 @@ class Game:
                 new_card = card.ActionCard(action=action)
                 self.deck.append(new_card)
 
-        random.shuffle(self.deck)
+        cards = list(self.deck)
+        random.shuffle(cards)
+        self.deck = deque(cards)
 
     def print_deck(self):
         for i in range(1, len(self.deck) + 1):
@@ -62,18 +68,18 @@ class Game:
 
     def draw_card(self) -> card.Card:
         if not self.deck:
-            self.reset_deck()
+            if not self.discard_pile:
+                raise RuntimeError("No cards remaining.")
+
+            self.rebuild_deck()
 
         return self.deck.pop()
 
-    def get_player_ahead(self):
-        player_ahead = None
-        best = 0
-        for player in self.players:
-            if player.score > best:
-                best = player.score
-                player_ahead = player
-        return player_ahead
+    def get_player_ahead(self) -> player.Player | None:
+        if not self.players:
+            return None
+
+        return max(self.players, key=lambda p: p.score)
 
     def choose_flip_three_target(self, current_player: player.Player) -> player.Player:
         active_players = [
@@ -98,6 +104,9 @@ class Game:
             if new_card.value in curr_player.card_values:
 
                 second_chance = curr_player.has_second_chance()
+
+                self.discard_pile.append(new_card)
+
                 if not second_chance:
                     curr_player.has_busted = True
                     return
@@ -118,17 +127,25 @@ class Game:
                     return
 
                 case "freeze":
-                    sorted_players = sorted(self.players, key = lambda player: player.score)
-                    for p in sorted_players:
-                        if not p.has_stood:
-                            p.has_stood = True
-                            break
+                    eligible_players = [
+                        p for p in self.players
+                        if p != curr_player
+                        and not p.has_stood
+                        and not p.has_busted
+                    ]
 
+                    if eligible_players:
+                        target = max(eligible_players, key=lambda p: p.score + p.get_hand_value())
+                        target.has_stood = True
                     return
+
                 case "flip_three":
                     target_player = self.choose_flip_three_target(curr_player)
 
                     for _ in range(3):
+                        if target_player.has_busted or target_player.has_stood:
+                            break
+
                         new_card = self.draw_card()
                         self.decide_play(new_card=new_card, curr_player=target_player)
                     return
@@ -138,8 +155,10 @@ class Game:
 
         return
     def play_game(self) -> player.Player:
+        if len(self.players ) < 2:
+            raise ValueError("Cannot start a game without 2 or more players.")
+
         winner: player.Player | None = None
-        largest_score = 0
 
         while not winner:
             all_players_done = True
@@ -159,12 +178,13 @@ class Game:
                 for curr_player in self.players:
                     score = 0 if curr_player.has_busted else curr_player.get_hand_value()
                     curr_player.score += score
+                    curr_player.has_busted = False
+                    curr_player.has_stood = False
 
                     self.discard_pile.extend(curr_player.reset_hand())
 
                 if any(p.score >= self.TARGET_SCORE for p in self.players):
                     winner = max(self.players, key=lambda p: p.score)
 
-            if winner:
-                print(f"Winner of Flip 7 is {winner.name}!")
-                return winner
+        print(f"Winner of Flip 7 is {winner.name}!")
+        return winner

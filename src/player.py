@@ -58,7 +58,6 @@ class Player():
     def has_x2(self) -> bool:
         for card in self.modifier_cards:
             if card.get_operator() == operator.mul and card.get_value() == 2:
-                self.modifier_cards.remove(card)
                 return True
         return False
 
