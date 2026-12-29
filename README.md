@@ -26,8 +26,7 @@ python simulator.py --strategy rough_risk --levels 14 17 20 23 26
 
 Add `--report` to also save a chart and table to `report.html`.
 
-Report Structure:
-<iframe src="src/report.html" width="100%" height=500px style="border:none;"></iframe>
+**[View an example report](https://joshnelson00.github.io/flip-seven/)**
 
 Run `python simulator.py --help` for all options. New strategies go in `strategy.py`.
 
