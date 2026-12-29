@@ -29,6 +29,3 @@ Add `--report` to also save a chart and table to `report.html`.
 **[View an example report](https://joshnelson00.github.io/flip-seven/)**
 
 Run `python simulator.py --help` for all options. New strategies go in `strategy.py`.
-
-### TO-DO
-- []
