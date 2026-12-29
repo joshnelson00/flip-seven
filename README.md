@@ -16,7 +16,7 @@ python simulator.py --strategy cards --levels 3 4 5 6
 Add `--report` to also save a chart and table to `report.html`.
 
 Report Structure:
-<iframe src="src/report.html" width="100%" style="border:none;"></iframe>
+<iframe src="src/report.html" width="100%" height=500px style="border:none;"></iframe>
 
 Run `python simulator.py --help` for all options. New strategies go in `strategy.py`.
 
