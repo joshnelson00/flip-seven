@@ -13,6 +13,17 @@ python simulator.py --strategy threshold --levels 15 20 25 30
 python simulator.py --strategy cards --levels 3 4 5 6
 ```
 
+Other strategies:
+
+```
+# level = score limit while holding a Second Chance (--stand-value otherwise)
+python simulator.py --strategy second_chance --levels 28 35 45 999
+# level = highest accepted chance of busting, in percent (counts cards)
+python simulator.py --strategy bust_risk --levels 15 20 25 30 35
+# no card counting: level = limit on the total of (value - 1) over your number cards
+python simulator.py --strategy rough_risk --levels 14 17 20 23 26
+```
+
 Add `--report` to also save a chart and table to `report.html`.
 
 Report Structure:

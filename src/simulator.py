@@ -16,6 +16,9 @@ import strategy
 STRATEGIES = {
     "threshold": strategy.ThresholdStrategy,
     "cards": strategy.CardCountStrategy,
+    "second_chance": strategy.SecondChanceStrategy,
+    "bust_risk": strategy.BustRiskStrategy,
+    "rough_risk": strategy.RoughRiskStrategy,
 }
 
 
@@ -123,6 +126,20 @@ def build_chart(results: list[tuple[int, dict[str, float]]], equal_share: float)
     return "".join(parts)
 
 
+def describe_levels(args: argparse.Namespace) -> str:
+    if args.strategy == "threshold":
+        return "Level: stay above this many points."
+    if args.strategy == "cards":
+        return "Level: stay at this many number cards."
+    if args.strategy == "bust_risk":
+        return "Level: highest accepted chance of busting, in percent."
+    if args.strategy == "rough_risk":
+        return "Level: stay when your number cards, each minus 1, total more than this."
+
+    return (f"Level: stay above this many points while holding a Second Chance, "
+            f"otherwise above {args.stand_value}.")
+
+
 def write_report(
     path: str,
     results: list[tuple[int, dict[str, float]]],
@@ -162,7 +179,7 @@ def write_report(
 </style>
 <h1>Win rate by level: {args.strategy} strategy</h1>
 <p>{args.players} players, {args.games} games per level, seed {args.seed}. Opponents stay above
-{args.baseline} points. Dashed line: an equal-strength player ({equal_share:.1%}).
+{args.baseline} points. {describe_levels(args)} Dashed line: an equal-strength player ({equal_share:.1%}).
 Whiskers: 95% confidence interval.</p>
 <div class="scroll">{build_chart(results, equal_share)}</div>
 <table>
@@ -174,6 +191,13 @@ Whiskers: 95% confidence interval.</p>
     pathlib.Path(path).write_text(page, encoding="utf-8")
 
 
+def build_challenger(args: argparse.Namespace, level: int) -> strategy.Strategy:
+    if args.strategy == "second_chance":
+        return strategy.SecondChanceStrategy(level, args.stand_value)
+
+    return STRATEGIES[args.strategy](level)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Flip 7 Monte Carlo simulator")
     parser.add_argument("--strategy", choices=STRATEGIES, default="threshold",
@@ -182,6 +206,8 @@ def parse_args() -> argparse.Namespace:
                         help="values of the challenger's setting to test")
     parser.add_argument("--baseline", type=int, default=20,
                         help="threshold used by all other players")
+    parser.add_argument("--stand-value", type=int, default=28,
+                        help="second_chance only: threshold used without a Second Chance")
     parser.add_argument("--players", type=int, default=4)
     parser.add_argument("--games", type=int, default=10000, help="games per level")
     parser.add_argument("--seed", type=int, default=0)
@@ -211,7 +237,7 @@ def main():
 
     for level in args.levels:
         result = run_level(
-            STRATEGIES[args.strategy](level),
+            build_challenger(args, level),
             baseline,
             args.players,
             args.games,
