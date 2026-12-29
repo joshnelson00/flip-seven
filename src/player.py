@@ -29,27 +29,27 @@ class Player():
         self.modifier_cards.append(card)
         
     def add_action_card(self, card: card.ActionCard) -> None:
-        self.action_cards.append(card)
+        self.second_chances.append(card)
 
     def reset_hand(self) -> list[card.Card]:
         cards_to_discard: list[card.Card] = []
 
         cards_to_discard.extend(self.number_cards)
         cards_to_discard.extend(self.modifier_cards)
-        cards_to_discard.extend(self.action_cards)
+        cards_to_discard.extend(self.second_chances)
 
         self.card_values = set()
         self.number_cards = []
         self.modifier_cards = []
-        self.action_cards = []
+        self.second_chances = []
 
         return cards_to_discard
 
 
     def has_second_chance(self) -> card.ActionCard | None:
-        for idx, curr_card in enumerate(self.action_cards):
+        for idx, curr_card in enumerate(self.second_chances):
             if curr_card.get_action() == "second_chance":
-                return self.action_cards.pop(idx)
+                return self.second_chances.pop(idx)
         return None
     
     def add_second_chance(self, new_card: card.ActionCard):

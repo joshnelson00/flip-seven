@@ -9,6 +9,8 @@ class Game:
         self.players: list[player.Player] = []
         self.deck: deque[card.Card] = deque()
         self.discard_pile: list[card.Card] = []
+
+        self.rebuild_deck()
     
     TARGET_SCORE = 200
 
@@ -83,7 +85,8 @@ class Game:
         return max(self.players, key=lambda p: p.score)
 
     def play_game(self) -> player.Player:
-        decisions = decision_engine.DecisionEngine(self)
+        stand_value = 20
+        decisions = decision_engine.DecisionEngine(self, stand_value=stand_value)
 
         if len(self.players ) < 2:
             raise ValueError("Cannot start a game without 2 or more players.")
@@ -96,7 +99,7 @@ class Game:
                 if curr_player.has_stood or curr_player.has_busted:
                     continue
                 # Do we hit or stand with our current cards?
-                if curr_player.get_hand_value() > 20: # Stand Condition
+                if curr_player.get_hand_value() > decisions.stand_value: # Stand Condition
                     curr_player.has_stood = True
 
                 else: # Hit Condition

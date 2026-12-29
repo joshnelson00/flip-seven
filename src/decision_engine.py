@@ -3,8 +3,9 @@ import card
 import player
 
 class DecisionEngine():
-    def __init__(self, new_game: game.Game):
+    def __init__(self, new_game: game.Game, stand_value: int = 20):
         self.game = new_game
+        self.stand_value = stand_value
 
 
     def make_play(self, new_card: card.Card, curr_player: player.Player):

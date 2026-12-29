@@ -7,7 +7,7 @@ def main():
     
     num_players = 4
     new_game.add_players(num_players)
-    new_game.print_deck()
+    new_game.play_game()
 
 if __name__ == "__main__":
     main()
