@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Flip 7 simulation: threshold</title>
+<style>
+  :root { color-scheme: light dark; --surface: #fcfcfb; --ink: #0b0b0b; --muted: #52514e;
+           --line: #e4e3df; --series: #2a78d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface: #1a1a19; --ink: #ffffff; --muted: #c3c2b7; --line: #383835; --series: #3987e5; }
+  }
+  body { background: var(--surface); color: var(--ink); font: 14px system-ui, sans-serif; margin: 32px; }
+  p { color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  svg text { fill: var(--muted); font-size: 12px; }
+  svg text.value { fill: var(--ink); }
+  .grid { stroke: var(--line); }
+  .bar { fill: var(--series); }
+  .mark:hover .bar { opacity: 0.8; }
+  .whisker { stroke: var(--ink); fill: none; }
+  .share { stroke: var(--muted); stroke-dasharray: 4 4; }
+  table { border-collapse: collapse; margin-top: 24px; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 12px; text-align: right; }
+</style>
+<h1>Win rate by level: threshold strategy</h1>
+<p>4 players, 10000 games per level, seed 0. Opponents stay above
+20 points. Dashed line: an equal-strength player (25.0%).
+Whiskers: 95% confidence interval.</p>
+<div class="scroll"><svg viewBox="0 0 568 328" width="568" role="img" aria-label="Win rate by level"><line class="grid" x1="48" x2="568" y1="284.0" y2="284.0"/><text x="40" y="288.0" text-anchor="end">0%</text><line class="grid" x1="48" x2="568" y1="219.0" y2="219.0"/><text x="40" y="223.0" text-anchor="end">10%</text><line class="grid" x1="48" x2="568" y1="154.0" y2="154.0"/><text x="40" y="158.0" text-anchor="end">20%</text><line class="grid" x1="48" x2="568" y1="89.0" y2="89.0"/><text x="40" y="93.0" text-anchor="end">30%</text><line class="grid" x1="48" x2="568" y1="24.0" y2="24.0"/><text x="40" y="28.0" text-anchor="end">40%</text><g class="mark"><title>Level 10: 0.7% +/- 0.2%</title><rect x="48.0" y="24" width="72" height="260" fill="transparent"/><path class="bar" d="M72.0,284 v-0.8100000000000023 q0,-4 4,-4 h16 q4,0 4,4 v0.8100000000000023 z"/><path class="whisker" d="M84.0,278.09812625463195 V280.28187374536805 M79.0,278.09812625463195 h10 M79.0,280.28187374536805 h10"/><text class="value" x="84.0" y="272.09812625463195" text-anchor="middle">0.7%</text><text x="84.0" y="302" text-anchor="middle">10</text></g><g class="mark"><title>Level 15: 8.8% +/- 0.6%</title><rect x="120.0" y="24" width="72" height="260" fill="transparent"/><path class="bar" d="M144.0,284 v-53.264999999999986 q0,-4 4,-4 h16 q4,0 4,4 v53.264999999999986 z"/><path class="whisker" d="M156.0,223.123970885085 V230.34602911491504 M151.0,223.123970885085 h10 M151.0,230.34602911491504 h10"/><text class="value" x="156.0" y="217.123970885085" text-anchor="middle">8.8%</text><text x="156.0" y="302" text-anchor="middle">15</text></g><g class="mark"><title>Level 20: 25.0% +/- 0.8%</title><rect x="192.0" y="24" width="72" height="260" fill="transparent"/><path class="bar" d="M216.0,284 v-158.30499999999998 q0,-4 4,-4 h16 q4,0 4,4 v158.30499999999998 z"/><path class="whisker" d="M228.0,116.18062657663486 V127.20937342336515 M223.0,116.18062657663486 h10 M223.0,127.20937342336515 h10"/><text class="value" x="228.0" y="110.18062657663486" text-anchor="middle">25.0%</text><text x="228.0" y="302" text-anchor="middle">20</text></g><g class="mark"><title>Level 25: 33.6% +/- 0.9%</title><rect x="264.0" y="24" width="72" height="260" fill="transparent"/><path class="bar" d="M288.0,284 v-214.595 q0,-4 4,-4 h16 q4,0 4,4 v214.595 z"/><path class="whisker" d="M300.0,59.386077235039835 V71.4239227649602 M295.0,59.386077235039835 h10 M295.0,71.4239227649602 h10"/><text class="value" x="300.0" y="53.386077235039835" text-anchor="middle">33.6%</text><text x="300.0" y="302" text-anchor="middle">25</text></g><g class="mark"><title>Level 30: 34.8% +/- 0.9%</title><rect x="336.0" y="24" width="72" height="260" fill="transparent"/><path class="bar" d="M360.0,284 v-222.265 q0,-4 4,-4 h16 q4,0 4,4 v222.265 z"/><path class="whisker" d="M372.0,51.66607276880302 V63.80392723119698 M367.0,51.66607276880302 h10 M367.0,63.80392723119698 h10"/><text class="value" x="372.0" y="45.66607276880302" text-anchor="middle">34.8%</text><text x="372.0" y="302" text-anchor="middle">30</text></g><g class="mark"><title>Level 35: 30.8% +/- 0.9%</title><rect x="408.0" y="24" width="72" height="260" fill="transparent"/><path class="bar" d="M432.0,284 v-196.39499999999998 q0,-4 4,-4 h16 q4,0 4,4 v196.39499999999998 z"/><path class="whisker" d="M444.0,77.72178014507054 V89.48821985492947 M439.0,77.72178014507054 h10 M439.0,89.48821985492947 h10"/><text class="value" x="444.0" y="71.72178014507054" text-anchor="middle">30.8%</text><text x="444.0" y="302" text-anchor="middle">35</text></g><g class="mark"><title>Level 40: 25.2% +/- 0.9%</title><rect x="480.0" y="24" width="72" height="260" fill="transparent"/><path class="bar" d="M504.0,284 v-159.99500000000003 q0,-4 4,-4 h16 q4,0 4,4 v159.99500000000003 z"/><path class="whisker" d="M516.0,114.4716041048199 V125.53839589518009 M511.0,114.4716041048199 h10 M511.0,125.53839589518009 h10"/><text class="value" x="516.0" y="108.4716041048199" text-anchor="middle">25.2%</text><text x="516.0" y="302" text-anchor="middle">40</text></g><line class="share" x1="48" x2="568" y1="121.5" y2="121.5"/><text x="308.0" y="322" text-anchor="middle">Level</text></svg></div>
+<table>
+<tr><th>Level</th><th>Win rate</th><th>+/-</th><th>Points/round</th><th>Bust rate</th><th>Rounds/game</th></tr>
+<tr><td>10</td><td>0.7%</td><td>0.2%</td><td>14.34</td><td>6.2%</td><td>9.98</td></tr><tr><td>15</td><td>8.8%</td><td>0.6%</td><td>17.26</td><td>13.4%</td><td>9.87</td></tr><tr><td>20</td><td>25.0%</td><td>0.8%</td><td>18.84</td><td>21.1%</td><td>9.65</td></tr><tr><td>25</td><td>33.6%</td><td>0.9%</td><td>19.38</td><td>30.0%</td><td>9.45</td></tr><tr><td>30</td><td>34.8%</td><td>0.9%</td><td>18.98</td><td>39.4%</td><td>9.40</td></tr><tr><td>35</td><td>30.8%</td><td>0.9%</td><td>18.00</td><td>48.3%</td><td>9.41</td></tr><tr><td>40</td><td>25.2%</td><td>0.9%</td><td>16.49</td><td>57.3%</td><td>9.50</td></tr>
+</table>
+</html>

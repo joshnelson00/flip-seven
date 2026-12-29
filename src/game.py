@@ -9,6 +9,9 @@ class Game:
         self.players: list[player.Player] = []
         self.deck: deque[card.Card] = deque()
         self.discard_pile: list[card.Card] = []
+        self.rounds_played = 0
+        self.dealer = 0
+        self.round_over = False
 
         self.rebuild_deck()
     
@@ -84,9 +87,8 @@ class Game:
 
         return max(self.players, key=lambda p: p.score)
 
-    def play_game(self) -> player.Player:
-        stand_value = 20
-        decisions = decision_engine.DecisionEngine(self, stand_value=stand_value)
+    def play_game(self, verbose: bool = True) -> player.Player:
+        decisions = decision_engine.DecisionEngine(self)
 
         if len(self.players ) < 2:
             raise ValueError("Cannot start a game without 2 or more players.")
@@ -94,30 +96,56 @@ class Game:
         winner: player.Player | None = None
 
         while not winner:
-            all_players_done = True
-            for curr_player in self.players:
-                if curr_player.has_stood or curr_player.has_busted:
-                    continue
-                # Do we hit or stand with our current cards?
-                if curr_player.get_hand_value() > decisions.stand_value: # Stand Condition
-                    curr_player.has_stood = True
+            self.play_round(decisions)
 
-                else: # Hit Condition
-                    new_card = self.draw_card()
-                    decisions.make_play(new_card=new_card, curr_player=curr_player)
-                    all_players_done = False
+            top_score = max(p.score for p in self.players)
+            leaders = [p for p in self.players if p.score == top_score]
 
-            if all_players_done:
-                for curr_player in self.players:
-                    score = 0 if curr_player.has_busted else curr_player.get_hand_value()
-                    curr_player.score += score
-                    curr_player.has_busted = False
-                    curr_player.has_stood = False
+            # A tie for the lead means everyone plays another round.
+            if top_score >= self.TARGET_SCORE and len(leaders) == 1:
+                winner = leaders[0]
 
-                    self.discard_pile.extend(curr_player.reset_hand())
-
-                if any(p.score >= self.TARGET_SCORE for p in self.players):
-                    winner = max(self.players, key=lambda p: p.score)
-
-        print(f"Winner of Flip 7 is {winner.name}!")
+        if verbose:
+            print(f"Winner of Flip 7 is {winner.name}!")
         return winner
+
+    def play_round(self, decisions: decision_engine.DecisionEngine) -> None:
+        self.round_over = False
+
+        # Play starts to the dealer's left; the dealer goes last.
+        first = (self.dealer + 1) % len(self.players)
+        turn_order = self.players[first:] + self.players[:first]
+
+        for curr_player in turn_order:
+            if self.round_over:
+                break
+            if curr_player.is_active():
+                decisions.make_play(self.draw_card(), curr_player)
+
+        while not self.round_over and any(p.is_active() for p in self.players):
+            for curr_player in turn_order:
+                if self.round_over:
+                    break
+                if not curr_player.is_active():
+                    continue
+
+                # A player with no cards in front of them is not allowed to stay.
+                if curr_player.has_cards() and curr_player.strategy.should_stand(curr_player, self):
+                    curr_player.has_stood = True
+                else:
+                    decisions.make_play(self.draw_card(), curr_player)
+
+        self.end_round()
+
+    def end_round(self) -> None:
+        for curr_player in self.players:
+            score = 0 if curr_player.has_busted else curr_player.get_hand_value()
+            curr_player.score += score
+            curr_player.busts += curr_player.has_busted
+            curr_player.has_busted = False
+            curr_player.has_stood = False
+
+            self.discard_pile.extend(curr_player.reset_hand())
+
+        self.rounds_played += 1
+        self.dealer = (self.dealer + 1) % len(self.players)
